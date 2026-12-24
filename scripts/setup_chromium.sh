@@ -533,7 +533,7 @@ enable_screen_ai_browsertests = false
 enable_browser_speech_service = false
 enable_message_center = false
 enable_chrome_notifications = false
-enable_library_cdms = true
+enable_library_cdms = false
 
 # --- codecs TMA never decodes -------------------------------------------------
 # AV1 (libaom + dav1d, ~330 edges) and JPEG XL.
@@ -556,7 +556,7 @@ media_use_symphonia = true
 use_pulseaudio = true
 use_alsa = false
 enable_disk_cache_sql_backend = false
-enable_widevine = true
+enable_widevine = false
 disable_brotli_filter = false
 enable_hls_demuxer = false
 enable_mse_mpeg2ts_stream_parser = false
