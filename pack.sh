@@ -13,6 +13,8 @@ rm -rf -- "$OUT/release/$NAME"
 mkdir -p "$OUT/release/$NAME"
 cp -a "$STAGE/." "$OUT/release/$NAME/"
 rm -f "$OUT/release/$NAME"/*.log
+cp -f "$ROOT/install.sh" "$OUT/release/$NAME/install.sh"
+chmod 0755 "$OUT/release/$NAME/install.sh"
 tar -C "$OUT/release" -czf "$OUT/$NAME.tar.gz" "$NAME"
 ( cd "$OUT" && sha256sum "$NAME.tar.gz" > "$NAME.tar.gz.sha256" )
 printf 'Packed: %s\n' "$OUT/$NAME.tar.gz"
