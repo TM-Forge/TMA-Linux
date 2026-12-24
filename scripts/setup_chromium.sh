@@ -42,27 +42,25 @@ CHROMIUM_SRC="${1:-${CHROMIUM_SRC:-$HOME/chromium/src}}"
 DEPOT_TOOLS="${DEPOT_TOOLS:-$HOME/depot_tools}"
 TMA_OUT="${TMA_OUT:-$CHROMIUM_SRC/out/Default}"
 
-# --- application version from tma.conf --------------------------------------
-# tma.conf only supplies the shell version. The binary name is locked to "tma";
-# app id, startup URL and window size are runtime arguments. The version is
-# read before any download, copy or patch and becomes a GN argument further
-# down, next to gn gen.
-source "$SCRIPT_DIR/tma_conf.sh"
+# --- application version from APP_VERSION -----------------------------------
+# APP_VERSION is the single source of the shell version; the binary name is
+# locked to "tma"; app id, startup URL and window size are runtime arguments.
+# The version is read before any download, copy or patch and becomes a GN
+# argument further down, next to gn gen.
 source "$SCRIPT_DIR/tma_ui.sh"
 REPO_ROOT="$(cd -- "$SCRIPT_DIR/../../.." && pwd)"
 tma_ui_bootstrap 'TMA TOOL setup_chromium' "$REPO_ROOT" "$REPO_ROOT/App/TMA/setup_chromium.log" "$0" "$@"
 tma_ui_begin 'TMA TOOL setup_chromium'
 tma_plan_singleton "action-${BASHPID}-setup_chromium" 'TMA TOOL setup_chromium'
 
-_tma_version="$(tma_conf_get version)" || _tma_version=""
+_tma_version="$(tr -d '[:space:]' < "$TMA_ROOT/APP_VERSION")"
 
-# version names the shell itself. It is the one key with no sensible default:
-# falling back to a number would make --version claim to be something it is
-# not, so an empty value dies here instead.
+# version names the shell itself. It is the one value with no sensible
+# fallback: an empty or malformed value would make --version lie.
 if [[ -z "$_tma_version" ]]; then
-  die "tma.conf: version is required -- it is what --version reports"
+  die "APP_VERSION is required -- it is what --version reports"
 elif ! [[ "$_tma_version" =~ ^[A-Za-z0-9][A-Za-z0-9._+-]*$ ]]; then
-  die "tma.conf: version '$_tma_version' must start with a letter or digit and use only letters, digits, '.', '_', '+' and '-'"
+  die "APP_VERSION '$_tma_version' must start with a letter or digit and use only letters, digits, '.', '_', '+' and '-'"
 fi
 
 field "identity" "version=$_tma_version app_name=tma"
@@ -627,7 +625,7 @@ GN_ARGS+=$'\nmedia_use_ffmpeg = true\nffmpeg_branding = "Chrome"\nenable_ffmpeg_
 # The values read at the top of this script, escaped for a GN string literal.
 # Everything else about them is already validated by now.
 GN_ARGS="$GN_ARGS
-tma_version = \"$(tma_conf_gn_escape "$_tma_version")\"
+tma_version = \"$_tma_version\"
 # The tag the checkout was pinned to two screens ago, which is what the
 # compiled Chromium actually is -- not merely what CHROMIUM_VERSION asked for.
 tma_chromium_version = \"$CHROMIUM_TAG\"

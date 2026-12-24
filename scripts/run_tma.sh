@@ -21,13 +21,12 @@ die() { printf 'error: %s\n' "$*" >&2; exit 1; }
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
-source "$SCRIPT_DIR/tma_conf.sh"
 source "$SCRIPT_DIR/tma_ui.sh"
 
 CHROMIUM_SRC="${CHROMIUM_SRC:-$HOME/chromium/src}"
 TMA_OUT="${TMA_OUT:-$CHROMIUM_SRC/out/Default}"
 
-EXE="$TMA_OUT/$(tma_conf_name)"
+EXE="$TMA_OUT/tma"
 [[ -x "$EXE" ]] || die "$EXE not found; run scripts/build_tma.sh first"
 
 # TMA is built with ozone_auto_platforms=false / ozone_platform="wayland", so

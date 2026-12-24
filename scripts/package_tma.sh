@@ -31,7 +31,6 @@ die() { printf 'error: %s\n' "$*" >&2; exit 1; }
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 
-source "$SCRIPT_DIR/tma_conf.sh"
 source "$SCRIPT_DIR/tma_ui.sh"
 REPO_ROOT="$(cd -- "$SCRIPT_DIR/../../.." && pwd)"
 tma_ui_bootstrap 'TMA TOOL package_tma' "$REPO_ROOT" "$REPO_ROOT/App/TMA/package_tma.log" "$0" "$@"
