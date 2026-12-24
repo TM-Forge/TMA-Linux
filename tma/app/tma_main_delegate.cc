@@ -23,10 +23,9 @@ namespace tma {
 namespace {
 
 // TMA runs Wayland + Vulkan + WebGPU, and nothing else. Chromium reaches all
-// of that through switches, TMA takes none of them from a human -- main()
-// refuses every argument -- so TMA appends them itself. Which stack the shell
-// runs on is therefore a property of the build, the same way tma.conf fixes
-// the binary's identity at build time.
+// of that through switches, and TMA appends them itself after main() has
+// consumed the --app-id / --size / --open-url arguments. Which stack the
+// shell runs on is therefore a property of the build.
 //
 // Wayland needs no switch at all: X11 is not compiled in (see the GN args), so
 // there is no second platform for the shell to drift onto.
@@ -155,10 +154,10 @@ std::optional<int> TmaMainDelegate::BasicStartupComplete() {
   // is explicitly asked not to. TMA is a display shell, so the server is never
   // started (see TmaBrowserMainParts::PreMainMessageLoopRun()).
   //
-  // Arguments from a human are already gone: main() refuses anything that is
-  // not Chromium's own --type=, before ContentMain and therefore before this
-  // runs. What is logged below is therefore what Chromium itself is running
-  // this process with, plus the one switch TMA adds for it -- which is why
+  // TMA's own --app-id / --size / --open-url arguments were consumed by main()
+  // before ContentMain and therefore before this runs. What is logged below is
+  // what Chromium itself is running this process with, plus the switch TMA
+  // adds for it -- which is why
   // this runs in every process, browser and helper alike: the GPU process is
   // where service_utils.cc reads the feature back.
   //

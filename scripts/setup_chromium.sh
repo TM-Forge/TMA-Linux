@@ -42,14 +42,11 @@ CHROMIUM_SRC="${1:-${CHROMIUM_SRC:-$HOME/chromium/src}}"
 DEPOT_TOOLS="${DEPOT_TOOLS:-$HOME/depot_tools}"
 TMA_OUT="${TMA_OUT:-$CHROMIUM_SRC/out/Default}"
 
-# --- application identity from tma.conf --------------------------------------
-# tma.conf is the one place app_name / app_id / window floor are written
-# down. It is read and checked before any download, copy or patch, so
-# that a bad config fails in under a second instead of after a gclient sync;
-# the values become GN arguments further down, next to gn gen. //tma/BUILD.gn
-# cannot read the file itself because the checkout is a copy of this repo made
-# at setup time, so a config-only edit has to reach that gn gen invocation to
-# have any effect at all.
+# --- application version from tma.conf --------------------------------------
+# tma.conf only supplies the shell version. The binary name is locked to "tma";
+# app id, startup URL and window size are runtime arguments. The version is
+# read before any download, copy or patch and becomes a GN argument further
+# down, next to gn gen.
 source "$SCRIPT_DIR/tma_conf.sh"
 source "$SCRIPT_DIR/tma_ui.sh"
 REPO_ROOT="$(cd -- "$SCRIPT_DIR/../../.." && pwd)"
@@ -57,27 +54,7 @@ tma_ui_bootstrap 'TMA TOOL setup_chromium' "$REPO_ROOT" "$REPO_ROOT/App/TMA/setu
 tma_ui_begin 'TMA TOOL setup_chromium'
 tma_plan_singleton "action-${BASHPID}-setup_chromium" 'TMA TOOL setup_chromium'
 
-_tma_app_name="$(tma_conf_get app_name)" || _tma_app_name=""
-_tma_app_id="$(tma_conf_get app_id)" || _tma_app_id=""
 _tma_version="$(tma_conf_get version)" || _tma_version=""
-_tma_min_width="$(tma_conf_get min_width)" || _tma_min_width=""
-_tma_min_height="$(tma_conf_get min_height)" || _tma_min_height=""
-
-# A missing value falls back to the stock identity, but a present value that is
-# not usable dies here. app_name becomes the name of the binary on disk, so
-# substituting a name silently would resurface much later as a missing file
-# instead of as its cause -- and its case matters there, unlike in app_id, so
-# it gets the lowercase pattern rather than tma_conf_valid_name.
-if [[ -z "$_tma_app_name" ]]; then
-  _tma_app_name="tma"
-elif ! tma_conf_valid_app_name "$_tma_app_name"; then
-  die "tma.conf: app_name '$_tma_app_name' must be lowercase: start with a letter or digit, then only lowercase letters, digits, '.', '_' and '-'"
-fi
-
-[[ -n "$_tma_app_id" ]] || _tma_app_id="$_tma_app_name"
-if ! tma_conf_valid_name "$_tma_app_id"; then
-  die "tma.conf: app_id '$_tma_app_id' must start with a letter or digit and use only letters, digits, '.', '_' and '-'"
-fi
 
 # version names the shell itself. It is the one key with no sensible default:
 # falling back to a number would make --version claim to be something it is
@@ -88,24 +65,7 @@ elif ! [[ "$_tma_version" =~ ^[A-Za-z0-9][A-Za-z0-9._+-]*$ ]]; then
   die "tma.conf: version '$_tma_version' must start with a letter or digit and use only letters, digits, '.', '_', '+' and '-'"
 fi
 
-# min_width / min_height become the compile-time floor TmaView::GetMinimumSize()
-# returns, so a value that is not a positive integer would reach the window as
-# zero and look like a bug rather than a typo. Checked here in a second, not
-# after a build. `[1-9][0-9]*` rejects leading zeros as well, so there is no
-# octal surprise to guard against later.
-if [[ -z "$_tma_min_width" ]]; then
-  _tma_min_width="320"
-elif ! [[ "$_tma_min_width" =~ ^[1-9][0-9]*$ ]]; then
-  die "tma.conf: min_width '$_tma_min_width' must be a positive integer"
-fi
-if [[ -z "$_tma_min_height" ]]; then
-  _tma_min_height="200"
-elif ! [[ "$_tma_min_height" =~ ^[1-9][0-9]*$ ]]; then
-  die "tma.conf: min_height '$_tma_min_height' must be a positive integer"
-fi
-
-field "identity" "version=$_tma_version app_name=$_tma_app_name app_id=$_tma_app_id"
-field "min size" "${_tma_min_width}x${_tma_min_height}"
+field "identity" "version=$_tma_version app_name=tma"
 
 # --- depot_tools ------------------------------------------------------------
 if [[ ! -d "$DEPOT_TOOLS" ]]; then
@@ -667,11 +627,7 @@ GN_ARGS+=$'\nmedia_use_ffmpeg = true\nffmpeg_branding = "Chrome"\nenable_ffmpeg_
 # The values read at the top of this script, escaped for a GN string literal.
 # Everything else about them is already validated by now.
 GN_ARGS="$GN_ARGS
-tma_app_name = \"$(tma_conf_gn_escape "$_tma_app_name")\"
-tma_app_id = \"$(tma_conf_gn_escape "$_tma_app_id")\"
 tma_version = \"$(tma_conf_gn_escape "$_tma_version")\"
-tma_min_width = $_tma_min_width
-tma_min_height = $_tma_min_height
 # The tag the checkout was pinned to two screens ago, which is what the
 # compiled Chromium actually is -- not merely what CHROMIUM_VERSION asked for.
 tma_chromium_version = \"$CHROMIUM_TAG\"

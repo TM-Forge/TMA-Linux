@@ -9,9 +9,10 @@ TMA-Linux เป็น binary กลางตัวเดียวที่ TMG-
 ## ฟีเจอร์
 
 - ใช้ Chromium `content_shell` + Views และบังคับ Wayland (`is_linux`, `ozone_platform_wayland`)
-- เปิด URL ผ่าน argument: `tma URL`, `tma --open-url URL`, `tma --open-url=URL`
-- กำหนด identity ของแอป: `--app-id ID` สำหรับ Wayland `app_id`, instance lock และ activation socket
-- กำหนดขนาดหน้าต่างขั้นต่ำ: `--size WxH`
+- ต้องส่ง argument ด้วย `--` เท่านั้น: `--app-id ID`, `--size WxH`, `--open-url URL`
+- `--app-id ID` กำหนด Wayland `app_id`, instance lock และ activation socket
+- `--size WxH` กำหนดขนาดหน้าต่าง (ต้องระบุ)
+- `--open-url URL` กำหนด URL ที่จะเปิด (ต้องระบุ)
 - ปลุกหน้าต่างเดิมด้วย `--activate`
 - มี network allowlist, Spotify login filter, Widevine/CDM และ TMS KMS preview/overlay bridge
 - ตรึงเวอร์ชัน Chromium ไว้ใน `CHROMIUM_VERSION`
@@ -28,7 +29,7 @@ TMA-Linux เป็น binary กลางตัวเดียวที่ TMG-
 ```bash
 ./install.sh          # ติดตั้งไปที่ ~/TMWorks/tma และแทนที่ของเดิมถ้ามีอยู่แล้ว
 ~/TMWorks/tma/tma --version
-~/TMWorks/tma/tma --open-url https://example.com
+~/TMWorks/tma/tma --app-id tma --size 1280x720 --open-url https://example.com
 ~/TMWorks/tma/tma --app-id TMG --size 1280x720 --open-url http://127.0.0.1:8652/
 ```
 
@@ -53,7 +54,7 @@ build ทั้งหมดทำบน GitHub Actions เท่านั้น 
 
 ## การตั้งค่า
 
-`tma.conf` กำหนด identity และค่าที่ compile เข้า binary (`app_name`, `app_id`, `version`, `min_width`, `min_height`) ส่วน URL ต้องส่งตอนรันผ่าน `--open-url URL` หรือ argument URL ถ้าไม่ส่ง URL จะไม่เปิดหน้าต่างและจบด้วย error
+`tma.conf` กำหนดเฉพาะ `version` ของ shell โดยชื่อ binary ถูกล็อกเป็น `tma` ส่วน `--app-id`, `--size` และ `--open-url` ต้องส่งตอนรันด้วย `--` ครบทั้งสามค่า ถ้าไม่ส่งจะไม่เปิดหน้าต่างและจบด้วย error
 
 | ตัวแปร | ค่าเริ่มต้น | คำอธิบาย |
 |---|---|---|

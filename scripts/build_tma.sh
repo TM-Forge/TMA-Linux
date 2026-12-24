@@ -49,19 +49,13 @@ TMA_OUT="${2:-${TMA_OUT:-$CHROMIUM_SRC/out/Default}}"
 [[ -f "$CHROMIUM_SRC/tma/BUILD.gn" ]] || die "TMA not grafted onto the checkout; run scripts/setup_chromium.sh first"
 [[ -d "$TMA_OUT" ]] || die "no build directory at $TMA_OUT; run scripts/setup_chromium.sh first"
 
-# tma.conf is baked into args.gn by setup_chromium.sh, so an edit to the file
-# only takes effect on the next setup. Catching the difference here is cheaper
-# than compiling a binary with the wrong name and finding out at runtime.
-conf_app="$(tma_conf_name)"
-built_app="$(sed -nE 's/^tma_app_name = "(.*)"$/\1/p' "$TMA_OUT/args.gn" 2>/dev/null | tail -n1)"
-if [[ -n "$built_app" && "$built_app" != "$conf_app" ]]; then
-  die "tma.conf app_name is '$conf_app' but this build was configured with '$built_app'; run scripts/setup_chromium.sh first"
-fi
+# The binary name is locked to "tma".
+app="tma"
 
 # ninja only ever adds outputs, so a <app_name>_resources directory left by an
 # older build would sit there forever. There is no packaged page any more, so
 # drop any copy rather than ship one nobody can open.
-stale="$TMA_OUT/${conf_app}_resources"
+stale="$TMA_OUT/${app}_resources"
 if [[ -d "$stale" ]]; then
   log "Removing $stale (TMA has no packaged page any more)"
   rm -rf "$stale"
@@ -85,5 +79,5 @@ NINJA="$CHROMIUM_SRC/third_party/ninja/ninja"
 log "ninja -C $TMA_OUT -j $jobs tma"
 tma_tool "$NINJA" -C "$TMA_OUT" -j "$jobs" tma
 
-field "built" "$TMA_OUT/$conf_app"
-tma_artifact "$TMA_OUT/$conf_app"
+field "built" "$TMA_OUT/$app"
+tma_artifact "$TMA_OUT/$app"

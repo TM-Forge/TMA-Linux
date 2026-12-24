@@ -41,10 +41,8 @@ tma_plan_singleton "action-${BASHPID}-package_tma" 'TMA TOOL package_tma'
 CHROMIUM_SRC="${CHROMIUM_SRC:-$HOME/chromium/src}"
 TMA_OUT="${TMA_OUT:-$CHROMIUM_SRC/out/Default}"
 
-# The build produced these names from tma.conf; see //tma/BUILD.gn. Reading the
-# file again here rather than hardcoding "tma" is what keeps a rename from
-# leaving a package full of files under the old name.
-APP="$(tma_conf_name)"
+# The binary name is locked to "tma".
+APP="tma"
 
 DIST="${1:-${TMOS_APP_WORK_ROOT:-$PROJECT_ROOT/../../work/apps}/TMA/stage}"
 

@@ -35,7 +35,7 @@ bool PrintVersion(Args args) {
   }
   const std::string_view arg(args.front());
   if (arg == "--version") {
-    std::printf("%s %s\n", TMA_APP_ID, TMA_VERSION);
+    std::printf("%s %s\n", TMA_APP_NAME, TMA_VERSION);
     return true;
   }
   if (arg == "--version-browser") {
@@ -117,8 +117,9 @@ void RefuseArguments(Args args) {
   }
   std::fprintf(stderr,
                "error: TMA refused '%s'.\n"
+               "       Every option must start with '--'.\n"
                "       Accepted: --version, --version-browser, --activate,\n"
-               "       --open-url URL, URL, --app-id ID, --size WxH.\n",
+               "       --open-url URL, --app-id ID, --size WxH.\n",
                joined.c_str());
 }
 
@@ -131,6 +132,7 @@ bool ActivateExistingInstance() {
 int main(int argc, const char** argv) {
   const Args all{argv, static_cast<size_t>(argc)};
   const Args tail = all.subspan(1);
+  const bool is_browser = !LaunchedByChromium(tail);
   bool custom_args = false;
   bool activate_requested = false;
   std::string url;
@@ -138,7 +140,7 @@ int main(int argc, const char** argv) {
   int width = 0;
   int height = 0;
 
-  if (!tail.empty() && !LaunchedByChromium(tail)) {
+  if (!tail.empty() && is_browser) {
     if (PrintVersion(tail)) {
       return 0;
     }
@@ -212,31 +214,37 @@ int main(int argc, const char** argv) {
         i++;
         continue;
       }
-      if (ValidUrl(arg) && url.empty()) {
-        url.assign(arg);
-        custom_args = true;
-        i++;
-        continue;
-      }
       RefuseArguments(tail);
       return 2;
     }
-    if (activate_requested && url.empty()) {
+  }
+
+  if (is_browser) {
+    bool missing = false;
+    if (app_id.empty()) {
+      std::fprintf(stderr, "error: TMA requires --app-id ID\n");
+      missing = true;
+    } else {
+      tma::SetRuntimeAppId(app_id);
+    }
+    if (!app_id.empty() && activate_requested && url.empty()) {
       if (ActivateExistingInstance()) {
         return 0;
       }
-      // No running instance answered; start one normally.
     }
-    if (!app_id.empty()) tma::SetRuntimeAppId(app_id);
-    if (width > 0 && height > 0) tma::SetRuntimeWindowSize(width, height);
-    if (!url.empty()) tma::SetRequestedUrl(url);
-  }
-
-  if (!LaunchedByChromium(tail) && url.empty()) {
-    std::fprintf(stderr,
-                 "error: TMA requires a URL: pass --open-url URL or a URL "
-                 "argument.\n");
-    return 2;
+    if (url.empty()) {
+      std::fprintf(stderr, "error: TMA requires --open-url URL\n");
+      missing = true;
+    }
+    if (width <= 0 || height <= 0) {
+      std::fprintf(stderr, "error: TMA requires --size WxH\n");
+      missing = true;
+    }
+    if (missing) {
+      return 2;
+    }
+    tma::SetRuntimeWindowSize(width, height);
+    tma::SetRequestedUrl(url);
   }
 
   tma::TmaMainDelegate delegate;

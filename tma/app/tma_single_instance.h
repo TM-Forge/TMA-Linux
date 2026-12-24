@@ -21,8 +21,8 @@ namespace tma {
 // cannot be bound.
 int AcquireSingleInstance();
 
-// Shared TMA runtime overrides.  The binary is built once with tma.conf
-// defaults, then each app may pass --app-id / --size / --open-url so the same
+// Shared TMA runtime values. The binary has no compiled-in app id or window
+// size; every launch must pass --app-id / --size / --open-url so the same
 // binary can serve TML/TMS/TMG windows.
 void SetRequestedUrl(std::string url);
 const std::string& RequestedUrl();
@@ -36,7 +36,7 @@ int RuntimeWindowHeight();
 // launch had no way to raise the existing window: the launch lock made it a
 // silent no-op. This listener gives the running shell one small activation
 // channel: a SOCK_STREAM Unix socket at
-// $XDG_RUNTIME_DIR/<TMA_APP_ID>.activate.sock (mode 0600) that accepts the
+// $XDG_RUNTIME_DIR/<app-id>.activate.sock (mode 0600) that accepts the
 // line "raise\n" and runs a callback on the UI thread.
 //
 // It is best-effort by design: if the socket cannot be created the shell still
