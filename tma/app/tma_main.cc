@@ -232,6 +232,13 @@ int main(int argc, const char** argv) {
     if (!url.empty()) tma::SetRequestedUrl(url);
   }
 
+  if (!LaunchedByChromium(tail) && url.empty()) {
+    std::fprintf(stderr,
+                 "error: TMA requires a URL: pass --open-url URL or a URL "
+                 "argument.\n");
+    return 2;
+  }
+
   tma::TmaMainDelegate delegate;
   content::ContentMainParams params(&delegate);
   std::vector<const char*> filtered_argv;
