@@ -26,9 +26,10 @@ TMA-Linux เป็น binary กลางตัวเดียวที่ TMG-
 ## วิธีรัน
 
 ```bash
-./tma --version
-./tma --open-url https://example.com
-./tma --app-id TMG --size 1280x720 --open-url http://127.0.0.1:8652/
+./install.sh          # ติดตั้งไปที่ ~/TMWorks/tma และแทนที่ของเดิมถ้ามีอยู่แล้ว
+~/TMWorks/tma/tma --version
+~/TMWorks/tma/tma --open-url https://example.com
+~/TMWorks/tma/tma --app-id TMG --size 1280x720 --open-url http://127.0.0.1:8652/
 ```
 
 ## build บน GitHub
@@ -48,6 +49,7 @@ build ทั้งหมดทำบน GitHub Actions เท่านั้น 
 - `snapshot_blob.bin`, `v8_context_snapshot.bin`
 - `libvulkan.so.1`
 - ไฟล์ Widevine sidecar เมื่อมี
+- `install.sh` สำหรับติดตั้งไปที่ `~/TMWorks/tma`
 
 ## การตั้งค่า
 
