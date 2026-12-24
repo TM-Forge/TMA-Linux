@@ -336,8 +336,8 @@ fi
 # type="file"> opened nothing at all until TmaPlatformDelegate started routing
 # it through ShellFileSelectHelper.
 #
-# The helper itself is platform-agnostic -- no IS_IOS, IS_MAC, UIKit or Cocoa
-# anywhere in it -- and it sits under `if (is_ios)` only because
+# The helper itself is platform-agnostic -- no platform-specific
+# Objective-C/UIKit code anywhere in it -- and it sits under `if (is_ios)` only because
 # shell_platform_delegate_ios.mm:741 is its one caller upstream. Adding it to
 # the shared list does not collide with that block, which GN never evaluates
 # for a Linux build.

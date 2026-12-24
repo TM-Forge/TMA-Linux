@@ -70,7 +70,7 @@ class TmaFullscreenObserver : public content::WebContentsObserver {
 //     the renderer, which never updates views' focused view -- so after the
 //     first click the accelerator stops firing.
 //   * Content shell has no Linux implementation of
-//     WebContentsDelegate::HandleKeyboardEvent() (it is guarded by IS_MAC), so
+//     WebContentsDelegate::HandleKeyboardEvent() (the base implementation returns early), so
 //     an F11 that reaches the renderer as unhandled is dropped there instead
 //     of being handled in the browser.
 //

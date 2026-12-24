@@ -1,29 +1,29 @@
-# TMA-Linux — Time Mini App
+# TMA-Linux — Time Mini App สำหรับ Linux
 
-Shared Chromium display shell for TMOS Linux applications.
+เชลล์หน้าต่างแอปสำหรับ Linux ที่ใช้ Chromium Views และ Wayland เท่านั้น
 
-## Overview
+## ภาพรวม
 
-TMA is the single Wayland shell binary used by TMG-Linux, TML-Linux and TMS-Linux. One build is produced on GitHub Actions and published as a release; the other apps fetch that release instead of building Chromium themselves.
+TMA-Linux เป็น binary กลางตัวเดียวที่ TMG-Linux, TML-Linux และ TMS-Linux ใช้เปิดหน้าต่างแอป ทำงานบน Linux แบบ Wayland-only โปรเจกต์นี้ build บน GitHub Actions แล้วให้แอปอื่นดึงผ่าน release
 
-## Features
+## ฟีเจอร์
 
-- Chromium `content_shell` + Views shell, Wayland only.
-- Runtime URL selection: `tma URL`, `tma --open-url URL`, `tma --open-url=URL`.
-- Per-app identity: `--app-id ID` for Wayland `app_id`, instance lock and activation socket.
-- Runtime window floor: `--size WxH`.
-- Duplicate-launch activation: `tma --activate`.
-- Shared network allowlist, Spotify login filter, Widevine/CDM support and TMS KMS preview/overlay bridge.
-- Reproducible Chromium pin in `CHROMIUM_VERSION`.
+- ใช้ Chromium `content_shell` + Views และบังคับ Wayland (`is_linux`, `ozone_platform_wayland`)
+- เปิด URL ผ่าน argument: `tma URL`, `tma --open-url URL`, `tma --open-url=URL`
+- กำหนด identity ของแอป: `--app-id ID` สำหรับ Wayland `app_id`, instance lock และ activation socket
+- กำหนดขนาดหน้าต่างขั้นต่ำ: `--size WxH`
+- ปลุกหน้าต่างเดิมด้วย `--activate`
+- มี network allowlist, Spotify login filter, Widevine/CDM และ TMS KMS preview/overlay bridge
+- ตรึงเวอร์ชัน Chromium ไว้ใน `CHROMIUM_VERSION`
 
-## Requirements
+## ความต้องการ
 
-- Linux x86_64 with a Wayland session.
-- GitHub Actions runner for builds (`ubuntu-24.04`).
-- Node.js 18+ only for packaging metadata scripts.
-- Chromium build dependencies installed by the workflow.
+- Linux x86_64 ที่มี Wayland session
+- GitHub Actions runner `ubuntu-24.04` สำหรับ build
+- Node.js 18+ สำหรับสคริปต์แพ็กเกจ
+- เครื่องมือ build ของ Chromium ติดตั้งโดย workflow
 
-## Run
+## วิธีรัน
 
 ```bash
 ./tma --version
@@ -31,42 +31,43 @@ TMA is the single Wayland shell binary used by TMG-Linux, TML-Linux and TMS-Linu
 ./tma --app-id TMG --size 1280x720 --open-url http://127.0.0.1:8652/
 ```
 
-## Build on GitHub
+## build บน GitHub
 
-All release builds run in GitHub Actions; no local Chromium build is required for dependent apps.
+build ทั้งหมดทำบน GitHub Actions เท่านั้น ไม่ต้อง build Chromium ในเครื่องสำหรับแอปที่เรียกใช้ TMA
 
-- Repository: `https://github.com/TMOS-Ecosystem/TMA-Linux`
-- Workflow: `.github/workflows/build-release.yml`
-- Trigger: `workflow_dispatch` or a `v*` tag push.
-- Output asset: `tma-linux-<version>.tar.gz` (+ `.sha256`).
+- repository: `https://github.com/TM-Gamine/TMA-Linux`
+- workflow: `.github/workflows/build-release.yml`
+- trigger: `workflow_dispatch` หรือ push tag `v*`
+- asset ที่ได้: `tma-linux-<version>.tar.gz` พร้อม `.sha256`
 
-## Release assets
+## asset ของ release
 
-`tma-linux-<version>.tar.gz` contains the staged TMA runtime at the archive root with a top-level `tma-linux-<version>/` directory:
+`tma-linux-<version>.tar.gz` มีโฟลเดอร์ `tma-linux-<version>/` อยู่ด้านบน ภายในประกอบด้วย:
 
 - `tma`, `content_shell.pak`, `icudtl.dat`
 - `snapshot_blob.bin`, `v8_context_snapshot.bin`
 - `libvulkan.so.1`
-- optional Widevine sidecar files when available
+- ไฟล์ Widevine sidecar เมื่อมี
 
-## Configuration
+## การตั้งค่า
 
-`tma.conf` defines the compiled default identity and startup target (`app_name`, `app_id`, `version`, `startup`, `min_width`, `min_height`). Runtime arguments can override URL, app id and window size.
+`tma.conf` กำหนด identity และค่าเริ่มต้นที่ compile เข้า binary (`app_name`, `app_id`, `version`, `startup`, `min_width`, `min_height`)
 
-| Variable | Default | Description |
+| ตัวแปร | ค่าเริ่มต้น | คำอธิบาย |
 |---|---|---|
-| `TMA_OUT` | `$CHROMIUM_SRC/out/Default` | GN output directory used by the build workflow. |
-| `CHROMIUM_SRC` | `$HOME/chromium/src` | Chromium checkout path. |
-| `TMOS_APP_WORK_ROOT` | workflow temp dir | Staging root for `TMA/stage`. |
+| `TMA_OUT` | `$CHROMIUM_SRC/out/Default` | โฟลเดอร์ output ของ GN |
+| `CHROMIUM_SRC` | `$HOME/chromium/src` | ตำแหน่ง checkout ของ Chromium |
+| `TMOS_APP_WORK_ROOT` | โฟลเดอร์ชั่วคราวของ workflow | ตำแหน่ง stage ของ `TMA/stage` |
 
-## Related repositories
+## repo ที่เกี่ยวข้อง
 
-- [TMB-Linux](https://github.com/TMOS-Ecosystem/TMB-Linux)
-- [TMG-Linux](https://github.com/TMOS-Ecosystem/TMG-Linux)
-- [TML-Linux](https://github.com/TMOS-Ecosystem/TML-Linux)
-- [TMS-Linux](https://github.com/TMOS-Ecosystem/TMS-Linux)
-- [TMSystem](https://github.com/TMOS-Ecosystem/TMSystem)
+- [TMA-Windows](https://github.com/TM-Gamine/TMA-Windows)
+- [TMB-Linux](https://github.com/TM-Gamine/TMB-Linux)
+- [TMG-Linux](https://github.com/TM-Gamine/TMG-Linux)
+- [TML-Linux](https://github.com/TM-Gamine/TML-Linux)
+- [TMS-Linux](https://github.com/TM-Gamine/TMS-Linux)
+- [TMSystem](https://github.com/TM-Gamine/TMSystem)
 
-## License
+## สัญญาอนุญาต
 
-GPL-3.0-or-later. See [LICENSE](LICENSE).
+GPL-3.0-or-later ดูรายละเอียดได้ที่ [LICENSE](LICENSE)
