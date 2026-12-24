@@ -8,8 +8,8 @@
 #   scripts/run_tma.sh [--open-url URL] [--app-id ID] [--size WxH]
 #
 # TMA is one shared linker/binary; runtime arguments choose the URL to open,
-# its Wayland app_id and its window floor.  tma.conf remains the default when
-# no argument is supplied.
+# its Wayland app_id and its window floor. A URL must be supplied at runtime
+# with --open-url URL or a bare URL argument.
 #
 # Environment:
 #   CHROMIUM_SRC  Chromium src/ directory. Default: $HOME/chromium/src

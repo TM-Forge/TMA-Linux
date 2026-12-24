@@ -53,7 +53,7 @@ build ทั้งหมดทำบน GitHub Actions เท่านั้น 
 
 ## การตั้งค่า
 
-`tma.conf` กำหนด identity และค่าเริ่มต้นที่ compile เข้า binary (`app_name`, `app_id`, `version`, `startup`, `min_width`, `min_height`)
+`tma.conf` กำหนด identity และค่าที่ compile เข้า binary (`app_name`, `app_id`, `version`, `min_width`, `min_height`) ส่วน URL เริ่มต้นต้องส่งตอนรันผ่าน `--open-url URL` หรือ argument URL
 
 | ตัวแปร | ค่าเริ่มต้น | คำอธิบาย |
 |---|---|---|
