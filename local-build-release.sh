@@ -31,8 +31,12 @@ JOBS="${JOBS:-$(nproc)}"
 [[ $JOBS =~ ^[1-9][0-9]*$ ]] || die "JOBS must be a positive integer"
 
 log "building $APP_NAME with $JOBS job(s)"
-chmod +x build.sh pack.sh scripts/*.sh
-./build.sh --jobs "$JOBS"
+if [[ -e "${CHROMIUM_SRC:-$HOME/chromium/src}/.gn" && \
+      -d "${TMA_OUT:-${CHROMIUM_SRC:-$HOME/chromium/src}/out/Default}" ]]; then
+  ./build.sh build --jobs "$JOBS"
+else
+  ./build.sh --jobs "$JOBS"
+fi
 ./pack.sh
 
 VERSION="$(tr -d '[:space:]' < "$REPO_ROOT/APP_VERSION")"
