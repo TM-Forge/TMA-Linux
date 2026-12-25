@@ -4,7 +4,7 @@
 
 ## ภาพรวม
 
-TMA-Linux เป็น binary กลางตัวเดียวที่ TMG-Linux, TML-Linux และ TMS-Linux ใช้เปิดหน้าต่างแอป ทำงานบน Linux แบบ Wayland-only โปรเจกต์นี้ build บน GitHub Actions แล้วให้แอปอื่นดึงผ่าน release
+TMA-Linux เป็น binary กลางตัวเดียวที่ TMG-Linux, TML-Linux และ TMS-Linux ใช้เปิดหน้าต่างแอป ทำงานบน Linux แบบ Wayland-only โปรเจกต์นี้ build และ release จากเครื่องจริง (Fedora) แล้วให้แอปอื่นดึงผ่าน GitHub release
 
 ## ฟีเจอร์
 
@@ -19,10 +19,9 @@ TMA-Linux เป็น binary กลางตัวเดียวที่ TMG-
 
 ## ความต้องการ
 
-- Linux x86_64 ที่มี Wayland session
-- GitHub Actions runner `ubuntu-24.04` สำหรับ build
+- Linux x86_64 (Fedora) สำหรับ build และ Wayland session สำหรับรัน
 - Node.js 18+ สำหรับสคริปต์แพ็กเกจ
-- เครื่องมือ build ของ Chromium ติดตั้งโดย workflow
+- dependency ของ Chromium ติดตั้งอัตโนมัติโดย `local-build-release.sh`
 
 ## วิธีรัน
 
@@ -32,15 +31,6 @@ TMA-Linux เป็น binary กลางตัวเดียวที่ TMG-
 ~/TMWorks/tma/tma --app-id tma --size 1280x720 --open-url https://example.com
 ~/TMWorks/tma/tma --app-id TMG --size 1280x720 --open-url http://127.0.0.1:8652/
 ```
-
-## build บน GitHub
-
-build ทั้งหมดทำบน GitHub Actions เท่านั้น ไม่ต้อง build Chromium ในเครื่องสำหรับแอปที่เรียกใช้ TMA
-
-- repository: `https://github.com/TM-Forge/TMA-Linux`
-- workflow: `.github/workflows/build-release.yml`
-- trigger: `workflow_dispatch` (สั่ง build เองผ่าน GitHub Actions)
-- asset ที่ได้: `tma-linux-<version>.tar.gz` พร้อม `.sha256`
 
 ## asset ของ release
 
@@ -59,17 +49,21 @@ build ทั้งหมดทำบน GitHub Actions เท่านั้น 
 |---|---|---|
 | `TMA_OUT` | `$CHROMIUM_SRC/out/Default` | โฟลเดอร์ output ของ GN |
 | `CHROMIUM_SRC` | `$HOME/chromium/src` | ตำแหน่ง checkout ของ Chromium |
-| `TMOS_APP_WORK_ROOT` | โฟลเดอร์ชั่วคราวของ workflow | ตำแหน่ง stage ของ `TMA/stage` |
+| `TMOS_APP_WORK_ROOT` | `.tmos-local/work/apps` | ตำแหน่ง stage ของ `TMA/stage` ระหว่าง build ในเครื่อง |
 
-## build ในเครื่อง (Fedora)
+## build และ release ในเครื่อง (Fedora)
 
- بعد clone repo นี้มา สามารถรัน:
+repo นี้ไม่ใช้ GitHub Actions build แล้ว — build และปล่อย release จากเครื่องจริง (Fedora) โดยตรง
+
+หลัง clone repo นี้มา สามารถรัน:
 
 ```bash
 ./local-build-release.sh
 ```
 
-สคริปต์จะติดตั้ง dependency ที่ต้องใช้ผ่าน `dnf` (Fedora เท่านั้น) แล้ว build แอป จากนั้นจะถาม GitHub token เพื่อสร้าง/อัปเดต release และอัปโหลด asset ขึ้น `TM-Forge` ให้อัตโนมัติ
+สคริปต์จะติดตั้ง dependency ที่ต้องใช้ผ่าน `dnf` (Fedora เท่านั้น) แล้ว build/package แอป จากนั้นจะถาม GitHub token แบบ hidden input (`read -s`) เพื่อสร้าง/อัปเดต release และอัปโหลด asset ขึ้น `TM-Forge/TMA-Linux` ให้อัตโนมัติ (token ไม่ถูกเก็บใน repo)
+
+- asset ที่ได้: `tma-linux-<version>.tar.gz` พร้อม `.sha256`
 
 ## repo ที่เกี่ยวข้อง
 
