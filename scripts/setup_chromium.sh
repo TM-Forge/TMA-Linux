@@ -595,6 +595,15 @@ enable_vrp_flags = false
 tint_build_msl_writer = false
 tint_build_hlsl_writer = false
 
+# CI speed: skip Chromium's clang analysis plugins and stack auto-init. The
+# display shell does not need plugin-only diagnostics; they add substantial
+# compile time on the 4-core GitHub runner.
+clang_use_chrome_plugins = false
+clang_use_raw_ptr_plugin = false
+clang_use_unsafe_buffers_plugin = false
+init_stack_vars = false
+treat_warnings_as_errors = false
+
 # V8 / perfetto trims (only flags perfetto does not assert() on)
 v8_enable_temporal_support = false
 v8_use_perfetto = false
@@ -639,6 +648,15 @@ if [[ -f "$CDM_RENDERER_BUILD" ]]; then
     sed -i '/^  visibility = \[/a\    "//tma/*",' "$CDM_RENDERER_BUILD"
   fi
   grep -Fqx '    "//tma/*",' "$CDM_RENDERER_BUILD" || die "failed to add //tma/* visibility to $CDM_RENDERER_BUILD"
+fi
+
+# Drop the UBSan hardening configs Chromium adds to every target by default.
+# They slow down compilation significantly and are not needed for TMA.
+BUILDCONFIG="$CHROMIUM_SRC/build/config/BUILDCONFIG.gn"
+if [[ -f "$BUILDCONFIG" ]]; then
+  for cfg in sanitize_c_array_bounds sanitize_return sanitize_unreachable; do
+    sed -i "/^  \"\/\/build\/config\/compiler:${cfg}\",\$/d" "$BUILDCONFIG"
+  done
 fi
 
 log "gn gen $TMA_OUT"
