@@ -116,9 +116,9 @@ log "Chromium $(git -C "$CHROMIUM_SRC" describe --tags --always)"
 # transient failure costs only time. googlesource answers HTTP 429 "Short term
 # server-time rate limit exceeded" when too many repos are fetched at once;
 # --jobs=4 keeps the parallel fetch count below that shared quota.
-log "gclient sync --no-history --jobs=4"
+log "gclient sync --no-history --jobs=16"
 sync_status=0
-(cd "$(dirname "$CHROMIUM_SRC")" && tma_retry 3 60 'gclient sync' gclient sync --no-history --jobs=4) || sync_status=$?
+(cd "$(dirname "$CHROMIUM_SRC")" && tma_retry 3 60 'gclient sync' gclient sync --no-history --jobs=16) || sync_status=$?
 case $sync_status in
   0) ;;
   129|130|131|143) exit "$sync_status" ;;
@@ -650,13 +650,13 @@ if [[ -f "$CDM_RENDERER_BUILD" ]]; then
   grep -Fqx '    "//tma/*",' "$CDM_RENDERER_BUILD" || die "failed to add //tma/* visibility to $CDM_RENDERER_BUILD"
 fi
 
-# Drop the UBSan hardening configs Chromium adds to every target by default.
-# They slow down compilation significantly and are not needed for TMA.
-BUILDCONFIG="$CHROMIUM_SRC/build/config/BUILDCONFIG.gn"
-if [[ -f "$BUILDCONFIG" ]]; then
-  for cfg in sanitize_c_array_bounds sanitize_return sanitize_unreachable; do
-    sed -i "/^  \"\/\/build\/config\/compiler:${cfg}\",\$/d" "$BUILDCONFIG"
-  done
+# Disable the UBSan hardening cflags while keeping the config targets defined:
+# some third-party BUILD.gn files (wuffs) explicitly remove one of these configs.
+SANITIZERS_GNI="$CHROMIUM_SRC/build/config/sanitizers/sanitizers.gni"
+if [[ -f "$SANITIZERS_GNI" ]]; then
+  if grep -Fq '_condition = !is_ubsan && !is_wasm && is_clang' "$SANITIZERS_GNI"; then
+    sed -i 's/_condition = !is_ubsan && !is_wasm && is_clang/_condition = false \&\& !is_ubsan \&\& !is_wasm \&\& is_clang/' "$SANITIZERS_GNI"
+  fi
 fi
 
 log "gn gen $TMA_OUT"
