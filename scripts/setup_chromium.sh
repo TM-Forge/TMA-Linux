@@ -530,12 +530,13 @@ enable_cast_receiver = false
 #   enable_fieldtrial_testing_ Use `disable_fieldtrial_testing_config` instead.
 #
 # compiler / codegen
-# Non-official release build: avoids ThinLTO bitcode generation and LTO
-# linking, which otherwise exceed the 6-hour GitHub Actions job limit.
-is_official_build = false
-use_thin_lto = false
-chrome_pgo_phase = 0
+# Official release optimization: PGO + ThinLTO + profile-guided code layout.
+is_official_build = true
+use_thin_lto = true
+chrome_pgo_phase = 2
+enable_call_graph_profile_sort = true
 is_cfi = false
+use_cfi_icall = false
 optimize_for_size = false
 dcheck_always_on = false
 v8_dcheck_always_on = false
@@ -659,6 +660,19 @@ if [[ -f "$SANITIZERS_GNI" ]]; then
 fi
 
 "$SCRIPT_DIR/uncompressed_resources.sh" "$CHROMIUM_SRC"
+
+export PATH="$DEPOT_TOOLS:$PATH"
+log "Ensuring Chromium PGO profile and V8 builtins profile"
+TMA_PGO_TXT="$CHROMIUM_SRC/chrome/build/linux.pgo.txt"
+TMA_PGO_NAME="$(tr -d '[:space:]' < "$TMA_PGO_TXT")"
+if [[ ! -s "$CHROMIUM_SRC/chrome/build/pgo_profiles/$TMA_PGO_NAME" ]]; then
+  python3 "$CHROMIUM_SRC/tools/update_pgo_profiles.py" \
+    --target=linux update \
+    --gs-url-base=chromium-optimization-profiles/pgo_profiles
+fi
+python3 "$CHROMIUM_SRC/v8/tools/builtins-pgo/download_profiles.py" \
+  download --depot-tools "$CHROMIUM_SRC/third_party/depot_tools" \
+  --check-v8-revision --quiet
 
 log "gn gen $TMA_OUT"
 # Run from inside src/, not from the TMA tree: depot_tools' gn shim resolves
