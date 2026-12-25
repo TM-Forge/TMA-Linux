@@ -566,8 +566,13 @@ allow_avx512 = false
 angle_enable_wgpu = false
 angle_enable_vulkan_validation_layers = false
 angle_enable_perfetto = false
+angle_enable_swiftshader = false
 angle_debug_layers_enabled = false
 angle_assert_always_on = false
+# Dawn debug/validation modules are not needed by the shipped shell.
+dawn_enable_vulkan_validation_layers = false
+dawn_enable_spirv_validation = false
+dawn_enable_perfetto = false
 
 # ASTC codec sources for SwiftShader only -- the software renderer runs
 # without them.
