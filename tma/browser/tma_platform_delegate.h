@@ -12,7 +12,6 @@
 #include "base/memory/raw_ptr.h"
 #include "content/shell/browser/shell_platform_delegate.h"
 #include "tma/browser/tma_fullscreen.h"
-#include "tma/browser/tma_spotify_login_filter.h"
 #include "ui/gfx/geometry/size.h"
 #include "ui/gfx/geometry/rect.h"
 #include "ui/gfx/native_ui_types.h"
@@ -119,8 +118,6 @@ class TmaPlatformDelegate : public content::ShellPlatformDelegate {
     // it never outlives the widget it points at.
     std::unique_ptr<TmaFullscreenObserver> fullscreen_observer;
 
-    // Hides Spotify social sign-in options on the embedded login page.
-    std::unique_ptr<TmaSpotifyLoginFilter> spotify_login_filter;
 
 #if defined(TMA_ENABLE_KMS_PREVIEW)
     // Overlay source windows are capturable WebContents without a visible

@@ -14,7 +14,7 @@ TMA-Linux เป็น binary กลางตัวเดียวที่ TMG-
 - `--size WxH` กำหนดขนาดหน้าต่าง (ต้องระบุ)
 - `--open-url URL` กำหนด URL ที่จะเปิด (ต้องระบุ)
 - ปลุกหน้าต่างเดิมด้วย `--activate`
-- มี network allowlist, Spotify login filter, Widevine/CDM และ TMS KMS preview/overlay bridge
+- มี network allowlist และ TMS KMS preview/overlay bridge
 - ตรึงเวอร์ชัน Chromium ไว้ใน `CHROMIUM_VERSION`
 
 ## ความต้องการ
@@ -49,7 +49,6 @@ build ทั้งหมดทำบน GitHub Actions เท่านั้น 
 - `tma`, `content_shell.pak`, `icudtl.dat`
 - `snapshot_blob.bin`, `v8_context_snapshot.bin`
 - `libvulkan.so.1`
-- ไฟล์ Widevine sidecar เมื่อมี
 - `install.sh` สำหรับติดตั้งไปที่ `~/TMWorks/tma`
 
 ## การตั้งค่า

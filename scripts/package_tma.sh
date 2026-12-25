@@ -106,15 +106,6 @@ for f in "${runtime_files[@]}"; do
     log "  note: $f is not in $TMA_OUT; skipped"
   fi
 done
-# Optional Widevine sidecar shared by TMG/TML/TMS through the same TMA runtime.
-for f in libwidevinecdm.so manifest.json; do
-  if [[ -e "$TMA_OUT/$f" ]]; then
-    cp -a "$TMA_OUT/$f" "$DIST/"
-  fi
-done
-if [[ -d "$TMA_OUT/WidevineCdm" ]]; then
-  cp -a "$TMA_OUT/WidevineCdm" "$DIST/"
-fi
 raw="$(bytes "$DIST/$APP")"
 field_err "stripping" "$DIST/$APP"
 strip "$DIST/$APP"

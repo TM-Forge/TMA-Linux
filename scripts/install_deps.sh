@@ -98,7 +98,7 @@ command -v rpm  >/dev/null || die "rpm not found; this script is Fedora-only"
 #                        Wayland desktop session regardless.
 REQUIRED=(
   git          # fetch, gclient, pinning to the CHROMIUM_VERSION tag
-  binutils     # strip for packaging; ar for official Widevine package extraction
+  binutils     # strip for packaging
   librsvg2-tools # rsvg-convert for PNG icons in the TMB source tree
 )
 
@@ -126,9 +126,8 @@ REQUIRED=(
 # git is never named on a command line in any of these scripts; it is reached
 # through `gclient sync` plus the tag-pinning step, both of which call it.
 #
-# TMB also uses system ar to extract the official Widevine package. Other
-# compilation tools use the hermetic third_party/llvm-build toolchain (lld,
-# llvm-nm and llvm-objcopy); package_tma.sh has no llvm-strip wrapper yet.
+# Other compilation tools use the hermetic third_party/llvm-build toolchain
+# (lld, llvm-nm and llvm-objcopy); package_tma.sh has no llvm-strip wrapper yet.
 
 installed=()
 missing=()

@@ -632,7 +632,7 @@ disable_fieldtrial_testing_config = false
 EOF
 )
 
-# Shared TMA shell: enable the media/CDM capabilities needed by TMG/TML/TMS.
+# Shared TMA shell: enable the media capabilities needed by TMG/TML/TMS.
 GN_ARGS+=$'\nmedia_use_ffmpeg = true\nffmpeg_branding = "Chrome"\nenable_ffmpeg_video_decoders = false\nproprietary_codecs = true\n'
 
 # The values read at the top of this script, escaped for a GN string literal.
@@ -643,16 +643,6 @@ tma_version = \"$_tma_version\"
 # compiled Chromium actually is -- not merely what CHROMIUM_VERSION asked for.
 tma_chromium_version = \"$CHROMIUM_TAG\"
 "
-
-# components/cdm/renderer: let the shared TMA renderer client see CDM support updates.
-CDM_RENDERER_BUILD="$CHROMIUM_SRC/components/cdm/renderer/BUILD.gn"
-if [[ -f "$CDM_RENDERER_BUILD" ]]; then
-  if ! grep -Fqx '    "//tma/*",' "$CDM_RENDERER_BUILD"; then
-    grep -Fqx '  visibility = [' "$CDM_RENDERER_BUILD" || die "could not find renderer visibility in $CDM_RENDERER_BUILD"
-    sed -i '/^  visibility = \[/a\    "//tma/*",' "$CDM_RENDERER_BUILD"
-  fi
-  grep -Fqx '    "//tma/*",' "$CDM_RENDERER_BUILD" || die "failed to add //tma/* visibility to $CDM_RENDERER_BUILD"
-fi
 
 # Disable the UBSan hardening cflags while keeping the config targets defined:
 # some third-party BUILD.gn files (wuffs) explicitly remove one of these configs.
