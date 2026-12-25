@@ -541,6 +541,10 @@ dcheck_always_on = false
 v8_dcheck_always_on = false
 enable_expensive_dchecks = false
 partition_alloc_dcheck_always_on = false
+use_alloc_token = false
+v8_force_optimize_speed = true
+v8_use_external_startup_data = true
+include_both_v8_snapshots = false
 allow_avx512 = false
 
 # --- ANGLE --------------------------------------------------------------------
@@ -586,7 +590,8 @@ enable_compute_pressure = false
 
 # devtools: skip the closure bundle step (~900 targets, 51 more from WebUI)
 devtools_bundle = false
-optimize_webui = false
+optimize_webui = true
+enable_webui_generate_code_cache = true
 
 # WebRTC pieces TMA never exercises
 rtc_enable_sctp = false
@@ -611,7 +616,7 @@ treat_warnings_as_errors = false
 # V8 / perfetto trims (only flags perfetto does not assert() on)
 v8_enable_temporal_support = false
 v8_use_perfetto = false
-use_v8_context_snapshot = false
+use_v8_context_snapshot = true
 enable_trace_logging = false
 optional_trace_events_enabled = false
 enable_perfetto_zlib = false
@@ -652,6 +657,8 @@ if [[ -f "$SANITIZERS_GNI" ]]; then
     sed -i 's/_condition = !is_ubsan && !is_wasm && is_clang/_condition = false \&\& !is_ubsan \&\& !is_wasm \&\& is_clang/' "$SANITIZERS_GNI"
   fi
 fi
+
+"$SCRIPT_DIR/uncompressed_resources.sh" "$CHROMIUM_SRC"
 
 log "gn gen $TMA_OUT"
 # Run from inside src/, not from the TMA tree: depot_tools' gn shim resolves
