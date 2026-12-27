@@ -410,12 +410,17 @@ void TmaKmsPreview::SetFrame(gfx::GpuMemoryBufferHandle handle,
                        is_lost ? 1 : 0);
       },
       image, std::move(ack_fd), monotonic_ns);
-  layer_->SetTransferableResource(resource, std::move(release), size);
+  // LayerWithExternalTexture fits the texture against the size supplied here
+  // (in DIP) and crops anything larger. Use the preview aperture's size so the
+  // whole captured frame is scaled into the aperture instead of only its
+  // top-left corner.
+  const gfx::Size target_size = layer_->bounds().size();
+  layer_->SetTransferableResource(resource, std::move(release), target_size);
   layer_->SetVisible(true);
   // SetTransferableResource damages the layer only when the texture size
   // changes. Request damage for every new frame so the compositor presents
   // the updated resource even while the page itself is idle.
-  layer_->SchedulePaint(gfx::Rect(size));
+  layer_->SchedulePaint(gfx::Rect(target_size));
   last_frame_ns_ = monotonic_ns;
   if (auto* compositor = layer_->GetCompositor()) {
     if (presentation_ack.is_valid()) {
