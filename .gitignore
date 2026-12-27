@@ -12,7 +12,7 @@ dist/
 *.tar.xz
 
 # release/cache staging
-.tmos-cache/
+.tmforge-cache/
 
 # local Fedora build staging
-.tmos-local/
+.tmforge-local/

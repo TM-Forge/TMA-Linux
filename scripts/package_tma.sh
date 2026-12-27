@@ -43,7 +43,7 @@ TMA_OUT="${TMA_OUT:-$CHROMIUM_SRC/out/Default}"
 # The binary name is locked to "tma".
 APP="tma"
 
-DIST="${1:-${TMOS_APP_WORK_ROOT:-$PROJECT_ROOT/../../work/apps}/TMA/stage}"
+DIST="${1:-${TMFORGE_APP_WORK_ROOT:-$PROJECT_ROOT/../../work/apps}/TMA/stage}"
 
 EXE="$TMA_OUT/$APP"
 PAK="$TMA_OUT/content_shell.pak"

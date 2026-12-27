@@ -55,11 +55,11 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$SCRIPT_DIR/tma_ui.sh"
 REPO_ROOT="$(cd -- "$SCRIPT_DIR/../../.." && pwd)"
-TMOS_CLI_SUDO_POLICY=required
+TMFORGE_CLI_SUDO_POLICY=required
 for argument in "$@"; do
-  if [[ $argument == --dry-run ]]; then TMOS_CLI_SUDO_POLICY=none; break; fi
+  if [[ $argument == --dry-run ]]; then TMFORGE_CLI_SUDO_POLICY=none; break; fi
 done
-export TMOS_CLI_SUDO_POLICY
+export TMFORGE_CLI_SUDO_POLICY
 tma_ui_bootstrap 'TMA TOOL install_deps' "$REPO_ROOT" "$REPO_ROOT/App/TMA/install_deps.log" "$0" "$@"
 tma_ui_begin 'TMA TOOL install_deps'
 tma_plan_singleton "action-${BASHPID}-install_deps" 'TMA TOOL install_deps'

@@ -4,9 +4,9 @@ set -euo pipefail
 ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 source "$ROOT/scripts/tma_ui.sh"
 VERSION="$(tr -d '[:space:]' < "$ROOT/APP_VERSION")"
-STAGE="${TMOS_APP_WORK_ROOT:-$ROOT/.tmos-work/apps}/TMA/stage"
+STAGE="${TMFORGE_APP_WORK_ROOT:-$ROOT/.tmforge-work/apps}/TMA/stage"
 [[ -x "$STAGE/tma" ]] || { echo "error: TMA stage is missing: $STAGE/tma" >&2; exit 1; }
-OUT="${TMOS_APP_OUTPUT_ROOT:-$ROOT/dist}/TMA"
+OUT="${TMFORGE_APP_OUTPUT_ROOT:-$ROOT/dist}/TMA"
 NAME="tma-linux-$VERSION"
 mkdir -p "$OUT" "$OUT/release"
 rm -rf -- "$OUT/release/$NAME"

@@ -23,10 +23,10 @@ command -v dnf >/dev/null || die "dnf is required"
 
 # Local build staging inside the repository. Dependency binaries/releases are
 # always fetched from GitHub by the app scripts themselves.
-export TMOS_SOURCE_ROOT="$REPO_ROOT"
-export TMOS_DATA_ROOT="$REPO_ROOT/.tmos-local"
-export TMOS_APP_WORK_ROOT="$TMOS_DATA_ROOT/work/apps"
-export TMOS_APP_OUTPUT_ROOT="$TMOS_DATA_ROOT/output/apps"
+export TMFORGE_SOURCE_ROOT="$REPO_ROOT"
+export TMFORGE_DATA_ROOT="$REPO_ROOT/.tmforge-local"
+export TMFORGE_APP_WORK_ROOT="$TMFORGE_DATA_ROOT/work/apps"
+export TMFORGE_APP_OUTPUT_ROOT="$TMFORGE_DATA_ROOT/output/apps"
 JOBS="${JOBS:-$(nproc)}"
 [[ $JOBS =~ ^[1-9][0-9]*$ ]] || die "JOBS must be a positive integer"
 
@@ -44,7 +44,7 @@ VERSION="$(tr -d '[:space:]' < "$REPO_ROOT/APP_VERSION")"
 RELEASE_DIR="$REPO_ROOT/dist"
 mkdir -p "$RELEASE_DIR"
 ASSET="$RELEASE_DIR/tma-linux-$VERSION.tar.gz"
-SRC="$TMOS_APP_OUTPUT_ROOT/TMA/tma-linux-$VERSION.tar.gz"
+SRC="$TMFORGE_APP_OUTPUT_ROOT/TMA/tma-linux-$VERSION.tar.gz"
 [[ -s "$SRC" ]] || die "release asset missing: $SRC"
 cp -f "$SRC" "$ASSET"
 ( cd "$RELEASE_DIR" && sha256sum "$(basename "$ASSET")" > "$(basename "$ASSET").sha256" )
@@ -61,7 +61,7 @@ done
 API="https://api.github.com/repos/${GITHUB_ORG}/${GITHUB_REPO}"
 UPLOAD_API="https://uploads.github.com/repos/${GITHUB_ORG}/${GITHUB_REPO}"
 TAG="v${VERSION}"
-AUTH=(-H "Authorization: Bearer $TOKEN" -H "Accept: application/vnd.github+json" -H "User-Agent: TMOS-local-release")
+AUTH=(-H "Authorization: Bearer $TOKEN" -H "Accept: application/vnd.github+json" -H "User-Agent: TMFORGE-local-release")
 RELEASE_JSON="$(mktemp)"
 ASSETS_JSON="$(mktemp)"
 cleanup() { rm -f -- "$RELEASE_JSON" "$ASSETS_JSON"; }

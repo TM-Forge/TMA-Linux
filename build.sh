@@ -7,7 +7,7 @@ cd "$SCRIPT_DIR"
 source "$SCRIPT_DIR/scripts/tma_ui.sh"
 REPO_ROOT="$SCRIPT_DIR"
 MEDIA_SUDO_POLICY=none
-TMOS_CLI_SUDO_POLICY=none
+TMFORGE_CLI_SUDO_POLICY=none
 tma_ui_bootstrap 'TMA-LINUX BUILD' "$REPO_ROOT" "$REPO_ROOT/build.log" "$0" "$@"
 tma_ui_begin 'TMA-LINUX BUILD'
 tma_plan_singleton "action-${BASHPID}-tma-linux-build" 'TMA-LINUX BUILD'
@@ -42,9 +42,9 @@ case "${1:-}" in
   run)
     shift; scripts/run_tma.sh "$@";;
   clean)
-    rm -rf "${CHROMIUM_SRC:-$HOME/chromium/src}/out/Default" "$SCRIPT_DIR/.tmos-work";;
+    rm -rf "${CHROMIUM_SRC:-$HOME/chromium/src}/out/Default" "$SCRIPT_DIR/.tmforge-work";;
   distclean)
-    rm -rf "${CHROMIUM_SRC:-$HOME/chromium/src}" "${DEPOT_TOOLS:-$HOME/depot_tools}" "$SCRIPT_DIR/.tmos-work";;
+    rm -rf "${CHROMIUM_SRC:-$HOME/chromium/src}" "${DEPOT_TOOLS:-$HOME/depot_tools}" "$SCRIPT_DIR/.tmforge-work";;
   *)
     echo "usage: $0 [--jobs N] [deps|setup|build|package|run|clean|distclean]" >&2
     exit 2;;

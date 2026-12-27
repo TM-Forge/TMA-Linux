@@ -49,7 +49,7 @@ TMA-Linux เป็น binary กลางตัวเดียวที่ TMG-
 |---|---|---|
 | `TMA_OUT` | `$CHROMIUM_SRC/out/Default` | โฟลเดอร์ output ของ GN |
 | `CHROMIUM_SRC` | `$HOME/chromium/src` | ตำแหน่ง checkout ของ Chromium |
-| `TMOS_APP_WORK_ROOT` | `.tmos-local/work/apps` | ตำแหน่ง stage ของ `TMA/stage` ระหว่าง build ในเครื่อง |
+| `TMFORGE_APP_WORK_ROOT` | `.tmforge-local/work/apps` | ตำแหน่ง stage ของ `TMA/stage` ระหว่าง build ในเครื่อง |
 
 ## build และ release ในเครื่อง (Fedora)
 
