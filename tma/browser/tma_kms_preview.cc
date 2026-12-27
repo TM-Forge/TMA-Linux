@@ -412,6 +412,10 @@ void TmaKmsPreview::SetFrame(gfx::GpuMemoryBufferHandle handle,
       image, std::move(ack_fd), monotonic_ns);
   layer_->SetTransferableResource(resource, std::move(release), size);
   layer_->SetVisible(true);
+  // SetTransferableResource damages the layer only when the texture size
+  // changes. Request damage for every new frame so the compositor presents
+  // the updated resource even while the page itself is idle.
+  layer_->SchedulePaint(gfx::Rect(size));
   last_frame_ns_ = monotonic_ns;
   if (auto* compositor = layer_->GetCompositor()) {
     if (presentation_ack.is_valid()) {
