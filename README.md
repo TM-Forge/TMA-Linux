@@ -26,10 +26,10 @@ TMA-Linux เป็น binary กลางตัวเดียวที่ TMG-
 ## วิธีรัน
 
 ```bash
-./install.sh          # ติดตั้งไปที่ ~/TMWorks/tma และแทนที่ของเดิมถ้ามีอยู่แล้ว
-~/TMWorks/tma/tma --version
-~/TMWorks/tma/tma --app-id tma --size 1280x720 --open-url https://example.com
-~/TMWorks/tma/tma --app-id TMG --size 1280x720 --open-url http://127.0.0.1:8652/
+./install.sh          # ติดตั้งไปที่ ~/TM-Forge/tma และแทนที่ของเดิมถ้ามีอยู่แล้ว
+~/TM-Forge/tma/tma --version
+~/TM-Forge/tma/tma --app-id tma --size 1280x720 --open-url https://example.com
+~/TM-Forge/tma/tma --app-id TMG --size 1280x720 --open-url http://127.0.0.1:8652/
 ```
 
 ## asset ของ release
@@ -39,7 +39,7 @@ TMA-Linux เป็น binary กลางตัวเดียวที่ TMG-
 - `tma`, `content_shell.pak`, `icudtl.dat`
 - `snapshot_blob.bin`, `v8_context_snapshot.bin`
 - `libvulkan.so.1`
-- `install.sh` สำหรับติดตั้งไปที่ `~/TMWorks/tma`
+- `install.sh` สำหรับติดตั้งไปที่ `~/TM-Forge/tma`
 
 ## การตั้งค่า
 

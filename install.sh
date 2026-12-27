@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# Install tma into ~/TMWorks/tma, replacing any previous copy.
+# Install tma into ~/TM-Forge/tma, replacing any previous copy.
 set -euo pipefail
 
 APP_NAME="tma"
 LAUNCHER="tma"
 SRC_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
-ROOT="${TMWORKS_ROOT:-$HOME/TMWorks}"
+ROOT="${TMFORGE_ROOT:-$HOME/TM-Forge}"
 DEST="$ROOT/$APP_NAME"
 
 die() { printf 'install: %s\n' "$*" >&2; exit 1; }
