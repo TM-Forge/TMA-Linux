@@ -44,7 +44,10 @@ bool PrintVersion(Args args) {
   }
 #if defined(TMA_ENABLE_KMS_PREVIEW)
   if (arg == "--version-tms-media") {
-    std::printf("TMS_GPU_BRIDGE=3 preview=3 overlay=2\n");
+    // preview=4 / overlay=3: both bridge sockets are scoped to --app-id
+    // (tma_bridge_socket_path.h) instead of being shared per user, so the
+    // launcher can refuse a shell that would render a grey preview.
+    std::printf("TMS_GPU_BRIDGE=3 preview=4 overlay=3\n");
     return true;
   }
 #endif
