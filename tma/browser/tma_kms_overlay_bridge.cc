@@ -1,7 +1,7 @@
 // Owner: Time And Time Studio
 
 #include "tma/browser/tma_kms_overlay_bridge.h"
-#include "tma/browser/tma_bridge_socket_path.h"
+#include "tma/app/tma_single_instance.h"
 
 #include <algorithm>
 #include <array>
@@ -78,12 +78,16 @@ TmaKmsOverlayBridge::~TmaKmsOverlayBridge() { Close(); }
 bool TmaKmsOverlayBridge::Connect() {
   if (socket_fd_ >= 0)
     return true;
-  // App-scoped path (tma_bridge_socket_path.h): the per-user overlay socket
-  // belonged to whichever media engine bound it first, so a second TM-Forge
-  // app could connect its overlay bridge to the wrong app's engine.
+  // Only shells launched with --kms-bridge (TMS) ever talk to a media engine.
+  if (!KmsBridgeEnabled())
+    return false;
+  const char *runtime_dir = std::getenv("XDG_RUNTIME_DIR");
+  if (!runtime_dir || runtime_dir[0] != '/')
+    return false;
   sockaddr_un address{};
   address.sun_family = AF_UNIX;
-  const std::string socket_path = BridgeSocketPath("overlay", getuid());
+  const std::string socket_path = base::StringPrintf(
+      "%s/tms-kms-overlay-%u.sock", runtime_dir, static_cast<unsigned>(getuid()));
   if (socket_path.empty() || socket_path.size() >= sizeof(address.sun_path))
     return false;
   base::span(address.sun_path).copy_prefix_from(base::span(socket_path));

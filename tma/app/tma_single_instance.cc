@@ -57,6 +57,7 @@ std::string* RuntimeAppIdStorage() {
 
 int g_runtime_width = 0;
 int g_runtime_height = 0;
+bool g_kms_bridge_enabled = false;
 
 }  // namespace
 
@@ -87,6 +88,14 @@ int RuntimeWindowWidth() {
 
 int RuntimeWindowHeight() {
   return g_runtime_height;
+}
+
+void SetKmsBridgeEnabled(bool enabled) {
+  g_kms_bridge_enabled = enabled;
+}
+
+bool KmsBridgeEnabled() {
+  return g_kms_bridge_enabled;
 }
 
 int AcquireSingleInstance() {

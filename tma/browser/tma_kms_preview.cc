@@ -1,7 +1,6 @@
 // Owner: Time And Time Studio
 
 #include "tma/browser/tma_kms_preview.h"
-#include "tma/browser/tma_bridge_socket_path.h"
 #include "tma/browser/tma_preview_timing.h"
 
 #include <fcntl.h>
@@ -74,10 +73,12 @@ void SendPreviewAck(base::ScopedFD fd, uint64_t monotonic_ns, uint32_t status) {
 }
 
 bool MakeSocketPath(base::span<char> path) {
-  // App-scoped path (tma_bridge_socket_path.h). The per-user path was owned by
-  // whichever TM-Forge window opened first, so a second window never received
-  // preview frames and rendered a grey aperture forever.
-  const std::string socket_path = BridgeSocketPath("preview", getuid());
+  const char *runtime_dir = std::getenv("XDG_RUNTIME_DIR");
+  if (!runtime_dir || runtime_dir[0] != '/') {
+    return false;
+  }
+  const std::string socket_path = base::StringPrintf(
+      "%s/tms-kms-preview-%u.sock", runtime_dir, static_cast<unsigned>(getuid()));
   if (socket_path.empty() || socket_path.size() >= path.size()) return false;
   path.copy_prefix_from(base::span(socket_path));
   path[socket_path.size()] = '\0';

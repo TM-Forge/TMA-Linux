@@ -44,9 +44,9 @@ bool PrintVersion(Args args) {
   }
 #if defined(TMA_ENABLE_KMS_PREVIEW)
   if (arg == "--version-tms-media") {
-    // preview=4 / overlay=3: both bridge sockets are scoped to --app-id
-    // (tma_bridge_socket_path.h) instead of being shared per user, so the
-    // launcher can refuse a shell that would render a grey preview.
+    // preview=4 / overlay=3: the KMS preview/overlay bridge is only created for
+    // a shell launched with --kms-bridge (TMS), so the launcher can refuse a
+    // shell that would bind the bridge socket for every window it opens.
     std::printf("TMS_GPU_BRIDGE=3 preview=4 overlay=3\n");
     return true;
   }
@@ -122,7 +122,7 @@ void RefuseArguments(Args args) {
                "error: TMA refused '%s'.\n"
                "       Every option must start with '--'.\n"
                "       Accepted: --version, --version-browser, --activate,\n"
-               "       --open-url URL, --app-id ID, --size WxH.\n",
+               "       --open-url URL, --app-id ID, --size WxH, --kms-bridge.\n",
                joined.c_str());
 }
 
@@ -138,6 +138,7 @@ int main(int argc, const char** argv) {
   const bool is_browser = !LaunchedByChromium(tail);
   bool custom_args = false;
   bool activate_requested = false;
+  bool kms_bridge = false;
   std::string url;
   std::string app_id;
   int width = 0;
@@ -151,6 +152,14 @@ int main(int argc, const char** argv) {
       const std::string_view arg(tail[i]);
       if (arg == "--activate") {
         activate_requested = true;
+        custom_args = true;
+        i++;
+        continue;
+      }
+      // Only TMS renders a DRM/KMS preview; every other TMA window would just
+      // bind the bridge socket and hold it for the whole session.
+      if (arg == "--kms-bridge") {
+        kms_bridge = true;
         custom_args = true;
         i++;
         continue;
@@ -223,6 +232,7 @@ int main(int argc, const char** argv) {
   }
 
   if (is_browser) {
+    tma::SetKmsBridgeEnabled(kms_bridge);
     bool missing = false;
     if (app_id.empty()) {
       std::fprintf(stderr, "error: TMA requires --app-id ID\n");

@@ -51,7 +51,11 @@ void TmaView::SetWebContents(content::WebContents* web_contents,
   // This container layer lets a DMA-BUF-backed Viz texture sit beneath the
   // page. The TMS preview canvas remains transparent over the native surface.
   web_view_->SetPaintToLayer(ui::LAYER_NOT_DRAWN);
-  kms_preview_ = std::make_unique<TmaKmsPreview>(web_view_->layer());
+  // Bound only for shells launched with --kms-bridge (TMS). A window that
+  // never shows a KMS preview must not own the bridge socket.
+  if (KmsBridgeEnabled()) {
+    kms_preview_ = std::make_unique<TmaKmsPreview>(web_view_->layer());
+  }
 #endif
   web_view_->SetPreferredSize(content_size);
   if (fullscreen_key_handler_) {

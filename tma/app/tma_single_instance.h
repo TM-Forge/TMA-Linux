@@ -32,6 +32,15 @@ void SetRuntimeWindowSize(int width, int height);
 int RuntimeWindowWidth();
 int RuntimeWindowHeight();
 
+// The KMS preview/overlay bridge is compiled into every TMA shell but only
+// TMS uses it. The shell binds $XDG_RUNTIME_DIR/tms-kms-*.sock for the whole
+// login session as soon as a window is created, so an app that never shows a
+// KMS preview still held the bridge and left the app that needs it with a grey
+// window. Pass --kms-bridge to opt in; without it no bridge socket is ever
+// created. Defaults to false so a plain TMA window stays a plain window.
+void SetKmsBridgeEnabled(bool enabled);
+bool KmsBridgeEnabled();
+
 // TMA is a Chromium Views shell with no GApplication/D-Bus name, so a second
 // launch had no way to raise the existing window: the launch lock made it a
 // silent no-op. This listener gives the running shell one small activation

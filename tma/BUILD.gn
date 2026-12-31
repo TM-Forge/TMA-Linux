@@ -59,7 +59,6 @@ source_set("tma_shell") {
     "app/tma_single_instance.h",
     "browser/tma_browser_main_parts.cc",
     "browser/tma_browser_main_parts.h",
-    "browser/tma_bridge_socket_path.h",
     "browser/tma_caption_button.cc",
     "browser/tma_caption_button.h",
     "browser/tma_content_browser_client.cc",
